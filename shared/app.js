@@ -1,0 +1,23 @@
+(function(){
+  const cfg=window.PAGE_CONFIG;
+  const app=document.querySelector('.app');
+  const flag=cfg.flag||'🌍';
+  const header=()=>`<div class="topbar"><div class="brand">BoloUp <span>Go</span></div><div class="region"><span class="flag">${flag}</span><strong>${cfg.region}</strong></div></div>`;
+  const hint=(label='SWIPE RIGHT TO CONTINUE')=>`<button class="page-swipe" type="button">${label}<b>→</b></button>`;
+  const reminder=()=>`<aside class="message"><div class="message-icon">🏆</div><p><strong>Invite more users</strong> to stay in your room continuously for 10 minutes. The more Lucky Gifts sent, the better your chance to win the ultimate rewards!<br><span class="self-gift">Self-sent gifts do not count.</span></p></aside>`;
+  const ranking=cfg.rankings.map((x,i)=>`<article class="progress-card ${i===0?'rank-one':''}"><div class="number">${i===0?'TOP 1':String(i+1).padStart(2,'0')}</div><div class="meta"><span class="label">ROOM ID <b class="room">${x.room}</b></span><div class="event">${x.title}</div>${x.country?`<span class="country-chip">${x.country}</span>`:''}</div><div class="score"><div class="icon">👥</div><strong>${x.valid}</strong><span>VALID PARTICIPANT<br>SCORE</span></div><div class="score lucky"><div class="icon">🎁</div><strong>${x.lucky}</strong><span>LUCKY GIFT<br>SCORE</span></div></article>`).join('');
+  const upcoming=cfg.upcoming.map((x,i)=>`<article class="upcoming-card"><div class="number">${String(i+1).padStart(2,'0')}</div><div><span class="label">ROOM ID</span><strong class="up-room">${x.room}</strong></div><div class="up-title">${x.title}${x.country?`<br><span class="country-chip">${x.country}</span>`:''}</div><div class="schedule"><div class="time-line"><span>START</span><strong>${x.startDate}</strong><b>${x.startTime}</b></div><div class="time-line"><span>END</span><strong>${x.endDate}</strong><b>${x.endTime}</b></div><div class="local-time">${x.localLabel||cfg.localLabel}</div></div></article>`).join('');
+  app.innerHTML=`<div class="carousel">
+    <section class="slide intro"><div class="poster">${header()}<header class="hero"><div class="eyebrow">EVENT ROOM ACTIVITY</div><h1>REMEMBER THE <span>EVENT ROOM</span> ACTIVITY?</h1><p>The event is now underway. Let’s see how everyone is doing!</p></header><div class="intro-art"></div><section class="intro-status"><article><div class="status-icon">🎤</div><p>Many rooms have already <strong>hosted their events.</strong></p></article><article><div class="status-icon">⏳</div><p>Some rooms are still <strong>getting ready to begin.</strong></p></article></section><div class="intro-cta">LET’S CHECK THE CURRENT SCORES</div>${hint()}</div></section>
+    <section class="slide"><div class="poster">${header()}<header class="hero"><div class="eyebrow">MID-EVENT UPDATE</div><h1>YOUR EVENT <span>PROGRESS</span></h1><p>Preliminary scores as of Dec 3, 2026, 9:52 AM (GMT+8)</p></header><div class="section-title"><span class="dot"></span>COMPLETED EVENTS<span class="dot"></span></div><section class="list">${ranking}</section>${reminder()}<div class="ranking-notice">The current ranking is <strong>not the final ranking.</strong> The final ranking will be announced on <strong>December 8.</strong></div>${hint()}</div></section>
+    <section class="slide"><div class="poster">${header()}<header class="hero"><div class="eyebrow">GET READY TO HOST</div><h1>UPCOMING <span>EVENTS</span></h1><p>${cfg.timeSubtitle}</p></header><div class="section-title"><span class="dot"></span>EVENT SCHEDULE<span class="dot"></span></div><section class="upcoming-list">${upcoming}</section>${reminder()}${hint('SWIPE RIGHT TO RETURN')}</div></section>
+  </div><div class="pager"><i class="active"></i><i></i><i></i></div>`;
+  const carousel=app.querySelector('.carousel');
+  const slides=[...app.querySelectorAll('.slide')];
+  const dots=[...app.querySelectorAll('.pager i')];
+  const go=(index)=>{const target=(index+slides.length)%slides.length;carousel.scrollTo({left:target*carousel.clientWidth,behavior:'smooth'});slides[target].scrollTop=0};
+  app.querySelectorAll('.page-swipe').forEach((button,index)=>button.addEventListener('click',()=>go(index+1)));
+  let frame=0;carousel.addEventListener('scroll',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const index=Math.round(carousel.scrollLeft/carousel.clientWidth);dots.forEach((dot,i)=>dot.classList.toggle('active',i===index))})},{passive:true});
+  window.addEventListener('resize',()=>{const index=dots.findIndex(x=>x.classList.contains('active'));carousel.scrollLeft=Math.max(0,index)*carousel.clientWidth});
+  requestAnimationFrame(()=>{carousel.scrollLeft=0;slides.forEach(x=>x.scrollTop=0)});
+})();
